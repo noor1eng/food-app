@@ -5,6 +5,7 @@ import { LoginSchema } from "@/app/zod/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import axios from "axios";
+import { API } from "@/app/Api/api";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/context/token";
 import { toast } from "@/components/ui/toast";
@@ -30,10 +31,7 @@ export default function LoginPage() {
 
   const onSubmit = async (data) => {
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/v1/user/login",
-        data,
-      );
+      const res = await axios.post(`${API}user/login`, data);
       setToken(res.data.token);
       localStorage.setItem("token", res.data.token);
       toast.add({

@@ -17,6 +17,7 @@ import Image from "next/image";
 import { useAuth } from "@/app/context/token";
 import { toast } from "@/components/ui/toast";
 import { t } from "@/app/il8n";
+import { API, imageUrl } from "@/app/Api/api";
 
 /* ---------------------------------------------------------
    FLAVORIZ — My Recipes
@@ -136,7 +137,7 @@ export default function MyRecipesPage() {
   useEffect(() => {
     async function fetchCategories() {
       try {
-        const res = await axios.get("http://localhost:5000/api/v1/category");
+        const res = await axios.get(`${API}category`);
         setCategory(res.data);
       } catch (err) {
         console.log(err);
@@ -144,7 +145,7 @@ export default function MyRecipesPage() {
     }
     const fetchRecipes = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/v1/recipe");
+        const res = await axios.get(`${API}recipe`);
         console.log(res.data);
         setRecipes(res.data);
       } catch (err) {
@@ -157,7 +158,7 @@ export default function MyRecipesPage() {
 
   async function deleterecipe(id) {
     try {
-      await axios.delete(`http://localhost:5000/api/v1/recipe/${id}`, {
+      await axios.delete(`${API}recipe/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -191,7 +192,7 @@ export default function MyRecipesPage() {
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#fff4e3]">
           {recipe.coverImage ? (
             <Image
-              src={`http://localhost:5000/images/${encodeURIComponent(recipe.coverImage)}`}
+              src={imageUrl(recipe.coverImage)}
               alt={recipe.title}
               fill
               unoptimized

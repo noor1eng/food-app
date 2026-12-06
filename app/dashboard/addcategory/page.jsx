@@ -5,6 +5,7 @@ import { ImagePlus, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { t } from "@/app/il8n";
+import { API } from "@/app/Api/api";
 
 export default function AddCategory() {
   const [form, setForm] = useState({ name: "", description: "" });
@@ -41,7 +42,7 @@ export default function AddCategory() {
         formData.append("image", imageFile);
       }
 
-      await axios.post("http://localhost:5000/api/v1/category", formData, {
+      await axios.post(`${API}category`, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

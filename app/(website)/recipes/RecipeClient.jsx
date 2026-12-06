@@ -5,6 +5,7 @@ import axios from "axios";
 import { t, useI18n } from "@/app/il8n";
 import { toast } from "@/components/ui/toast";
 import { SkeletonCard } from "@/app/skeleton/SkeletonCard";
+import { API, imageUrl } from "@/app/Api/api";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,26 +18,69 @@ import {
   Star,
 } from "lucide-react";
 
-export default function RecipesClient({
-  recipes,
-  categories,
-  search,
-  activeCategory,
-}) {
+export default function RecipesClient() {
   const { language } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const search = searchParams.get("search") || "";
+  const activeCategory = searchParams.get("category") || "";
+  const active = activeCategory;
   const [isPending, startTransition] = useTransition();
-  const [active, setActive] = useState(activeCategory || "");
+  const [recipes, setRecipes] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [favoriteStates, setFavoriteStates] = useState({});
   const [pendingFavoriteIds, setPendingFavoriteIds] = useState(new Set());
 
   const LEVELS = { easy: 1, سهل: 1, medium: 2, متوسط: 2, hard: 3, صعب: 3 };
   const LEVEL_COLOR = ["", "bg-emerald-500", "bg-amber-500", "bg-rose-500"];
 
+  // Categories are fetched once in the browser (same as the rest of the app).
+  useEffect(() => {
+    let alive = true;
+    axios
+      .get(`${API}category`)
+      .then((res) => {
+        if (alive) setCategories(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (alive) setCategories([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Recipes follow the URL (search + category), fetched in the browser so the
+  // page works on any host without needing the API reachable from the server.
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    const qs = new URLSearchParams();
+    if (search) qs.set("search", search);
+    if (activeCategory) qs.set("category", activeCategory);
+    axios
+      .get(`${API}recipe?${qs.toString()}`)
+      .then((res) => {
+        if (alive) setRecipes(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (alive) setRecipes([]);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [search, activeCategory]);
+
   // البحث: نص محلي + debounce قبل ما نحدّث الرابط
   const [text, setText] = useState(search);
+  useEffect(() => {
+    setText(search);
+  }, [search]);
   useEffect(() => {
     if (text === search) return;
     const id = setTimeout(() => setParam("search", text), 400);
@@ -58,9 +102,7 @@ export default function RecipesClient({
     setPendingFavoriteIds((current) => new Set(current).add(id));
 
     try {
-      const res = await axios.put(
-        `http://localhost:5000/api/v1/recipe/${id}/favorate`,
-      );
+      const res = await axios.put(`${API}recipe/${id}/favorate`);
       const isFavorited = Boolean(res.data.favorate);
       setFavoriteStates((current) => ({ ...current, [id]: isFavorited }));
       toast.add({
@@ -96,7 +138,6 @@ export default function RecipesClient({
       <div key={cat._id} className="">
         <button
           onClick={() => {
-            setActive(cat.name);
             setParam("category", cat.name);
           }}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-medium whitespace-nowrap border transition-colors ${
@@ -113,8 +154,7 @@ export default function RecipesClient({
 
   const showRecipes = recipes.map((recipe) => {
     const level = LEVELS[String(recipe.difficulty).trim().toLowerCase()] ?? 2;
-    const isFavorited =
-      favoriteStates[recipe._id] ?? Boolean(recipe.favorate);
+    const isFavorited = favoriteStates[recipe._id] ?? Boolean(recipe.favorate);
     const isFavoritePending = pendingFavoriteIds.has(recipe._id);
     const categoryName = recipe.category?.name;
     return (
@@ -125,7 +165,7 @@ export default function RecipesClient({
         {/* ───── Cover ───── */}
         <div className="relative aspect-[4/3] overflow-hidden">
           <Image
-            src={`http://localhost:5000/images/${encodeURIComponent(recipe.coverImage)}`}
+            src={imageUrl(recipe.coverImage)}
             alt={recipe.title}
             fill
             unoptimized
@@ -252,7 +292,6 @@ export default function RecipesClient({
                   : "bg-white text-stone-500 border-stone-200 hover:border-[#ffa71c]/50 hover:text-stone-800"
               }`}
               onClick={() => {
-                setActive("");
                 setParam("category", "");
               }}
             >
@@ -264,12 +303,12 @@ export default function RecipesClient({
         ) : (
           <div className="flex items-center justify-center py-20 text-stone-500">
             <p className="text-center text-[15px] font-medium">
-              {t("recipes.noCategories")}
+              {t("home.noCategories")}
             </p>
           </div>
         )}
 
-        {isPending ? (
+        {loading || isPending ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonCard key={i} />

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
+import { API } from "@/app/Api/api";
 import { useAuth } from "@/app/context/token";
 import { toast } from "@/components/ui/toast";
 import { t, useI18n } from "@/app/il8n";
@@ -27,10 +28,7 @@ export default function RegisterPage() {
 
   const onSubmit = async (data) => {
     try {
-      const res = await axios.post(
-        `http://localhost:5000/api/v1/user/register`,
-        data,
-      );
+      const res = await axios.post(`${API}user/register`, data);
       setToken(res.data.token);
       localStorage.setItem("token", res.data.token);
       toast.add({

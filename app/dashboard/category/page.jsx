@@ -6,6 +6,7 @@ import axios from "axios";
 import Image from "next/image";
 import { useAuth } from "@/app/context/token";
 import { t } from "@/app/il8n";
+import { API, imageUrl } from "@/app/Api/api";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -15,9 +16,7 @@ export default function CategoriesPage() {
   useEffect(() => {
     async function fetchCategory() {
       try {
-        const response = await axios.get(
-          "http://localhost:5000/api/v1/category",
-        );
+        const response = await axios.get(`${API}category`);
         setCategories(response.data);
         console.log(response.data);
       } catch (error) {
@@ -29,7 +28,7 @@ export default function CategoriesPage() {
 
   const deleteCategory = async (id) => {
     try {
-      await axios.delete(`http://localhost:5000/api/v1/category/${id}`, {
+      await axios.delete(`${API}category/${id}`, {
         headers: {
           authorization: `Bearer ${token}`,
         },
@@ -81,7 +80,7 @@ export default function CategoriesPage() {
                   <div className="mb-4 overflow-hidden rounded-3xl border border-stone-200 bg-[#fff4e3] shadow-[inset_0_0_0_1px_rgba(255,167,28,0.2)]">
                     <div className="relative aspect-[4/3] w-full overflow-hidden">
                       <Image
-                        src={`http://localhost:5000/images/${encodeURIComponent(category.image)}`}
+                        src={imageUrl(category.image)}
                         alt={category.name}
                         fill
                         unoptimized

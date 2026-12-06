@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Heart,
   HeartOff,
@@ -9,16 +9,38 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { t } from "@/app/il8n";
+import { API, imageUrl } from "@/app/Api/api";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { SkeletonCard } from "@/app/skeleton/SkeletonCard";
 import { toast } from "@/components/ui/toast";
-export default function FavoriteClient({ favorites }) {
-  const [isPending, startTransition] = useTransition();
+export default function FavoriteClient() {
+  const [favorites, setFavorites] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const LEVELS = { easy: 1, سهل: 1, medium: 2, متوسط: 2, hard: 3, صعب: 3 };
   const LEVEL_COLOR = ["", "bg-emerald-500", "bg-amber-500", "bg-rose-500"];
+
+  // Fetched in the browser so the page never depends on the API being
+  // reachable from the hosting server.
+  useEffect(() => {
+    let alive = true;
+    axios
+      .get(`${API}recipe/favorate`)
+      .then((res) => {
+        if (alive) setFavorites(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (alive) setFavorites([]);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const formatTime = (m) => {
     const n = Number(m) || 0;
@@ -30,10 +52,8 @@ export default function FavoriteClient({ favorites }) {
 
   const handleRemove = async (id) => {
     try {
-      await axios.patch(`http://localhost:5000/api/v1/recipe/${id}/favorate`);
-      setTimeout(() => {
-        favorites.filter((prev) => prev._id !== id);
-      }, 300);
+      await axios.patch(`${API}recipe/${id}/favorate`);
+      setFavorites((prev) => prev.filter((item) => item._id !== id));
       toast.add({
         title: "removed from favorate",
         description: "Your recipe has been removed",
@@ -42,7 +62,6 @@ export default function FavoriteClient({ favorites }) {
       });
     } catch (err) {
       console.log(err);
-      setRemovingId(null);
     }
   };
 
@@ -58,7 +77,7 @@ export default function FavoriteClient({ favorites }) {
       >
         <div className="relative aspect-[4/3] overflow-hidden">
           <Image
-            src={`http://localhost:5000/images/${encodeURIComponent(favorites.coverImage)}`}
+            src={imageUrl(favorites.coverImage)}
             alt={favorites.title || "Recipe Image"}
             fill
             unoptimized
@@ -189,7 +208,7 @@ export default function FavoriteClient({ favorites }) {
           )}
         </header>
 
-        {isPending ? (
+        {loading ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonCard key={i} />

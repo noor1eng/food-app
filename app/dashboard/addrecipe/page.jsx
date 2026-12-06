@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/context/token";
 import { toast } from "@/components/ui/toast";
 import { t } from "@/app/il8n";
+import { API } from "@/app/Api/api";
 
 function FieldLabel({ children, hint }) {
   return (
@@ -131,7 +132,7 @@ export default function AddRecipePage() {
 
   useEffect(() => {
     try {
-      axios.get("http://localhost:5000/api/v1/category").then((res) => {
+      axios.get(`${API}category`).then((res) => {
         setCategories(res.data);
       });
     } catch (err) {
@@ -174,7 +175,7 @@ export default function AddRecipePage() {
     }
 
     try {
-      await axios.post("http://localhost:5000/api/v1/recipe", formData, {
+      await axios.post(`${API}recipe`, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",

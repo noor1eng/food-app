@@ -19,12 +19,12 @@ import { t, useI18n } from "@/app/il8n";
 import { toast } from "@/components/ui/toast";
 import { SkeletonCard } from "@/app/skeleton/SkeletonCard";
 import { SkeletonRecipeDetials } from "@/app/skeleton/SkeletonRecipeDetials";
+import { API, imageUrl } from "@/app/Api/api";
 
 /* ───────── helpers (مبنية على الـ schema) ───────── */
 const LEVELS = { easy: 1, سهل: 1, medium: 2, متوسط: 2, hard: 3, صعب: 3 };
 const LEVEL_COLOR = ["", "bg-emerald-500", "bg-amber-500", "bg-rose-500"];
-const IMG = (name) =>
-  `http://localhost:5000/images/${encodeURIComponent(name)}`;
+const IMG = (name) => imageUrl(name);
 
 const formatTime = (m) => {
   const n = Number(m) || 0;
@@ -117,7 +117,7 @@ export default function RecipeDetailsPage() {
   useEffect(() => {
     let alive = true;
     axios
-      .get(`http://localhost:5000/api/v1/recipe/${id}`)
+      .get(`${API}recipe/${id}`)
       .then((res) => {
         if (!alive) return;
         setRecipe(res.data);
@@ -168,7 +168,7 @@ export default function RecipeDetailsPage() {
   async function handleEditFavorate(recipeId) {
     try {
       await axios.put(
-        `http://localhost:5000/api/v1/recipe/${recipeId}/favorate`,
+        `${API}recipe/${recipeId}/favorate`,
       );
       const next = !saved;
       setSaved(next);

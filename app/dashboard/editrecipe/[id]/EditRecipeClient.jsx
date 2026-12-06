@@ -13,6 +13,7 @@ import Image from "next/image";
 import { useAuth } from "@/app/context/token";
 import { toast } from "@/components/ui/toast";
 import { t } from "@/app/il8n";
+import { API, imageUrl } from "@/app/Api/api";
 
 function FieldLabel({ children, hint }) {
   return (
@@ -55,12 +56,8 @@ export default function EditRecipePage() {
 
     const loadRecipe = async () => {
       try {
-        const recipe = await axios.get(
-          `http://localhost:5000/api/v1/recipe/${recipeId}`,
-        );
-        const categories = await axios.get(
-          "http://localhost:5000/api/v1/category",
-        );
+        const recipe = await axios.get(`${API}recipe/${recipeId}`);
+        const categories = await axios.get(`${API}category`);
         setCategory(categories.data || []);
         setForm({
           title: recipe.data.title,
@@ -112,16 +109,12 @@ export default function EditRecipePage() {
 
     try {
       setStatus("saving");
-      await axios.put(
-        `http://localhost:5000/api/v1/recipe/${recipeId}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
+      await axios.put(`${API}recipe/${recipeId}`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
         },
-      );
+      });
       setStatus("saved");
       toast.add({
         title: "Recipe updated",
@@ -381,7 +374,7 @@ export default function EditRecipePage() {
                   <div className="relative overflow-hidden rounded-[24px] border border-stone-200 bg-stone-50 aspect-[4/3]">
                     {typeof form.coverImage === "string" ? (
                       <Image
-                        src={`http://localhost:5000/images/${encodeURIComponent(form.coverImage)}`}
+                        src={imageUrl(form.coverImage)}
                         alt={form.title}
                         fill
                         unoptimized

@@ -28,6 +28,7 @@ import Image from "next/image";
 import { useAuth } from "@/app/context/token";
 import { SkeletonCard } from "@/app/skeleton/SkeletonCard";
 import { t, useI18n } from "@/app/il8n";
+import { API, imageUrl } from "@/app/Api/api";
 
 /* ───────── helpers ───────── */
 // يستعمل الترجمة إذا المفتاح موجود، وإلا النص الافتراضي (ضيف المفاتيح landing.* لملف الترجمة بوقتها)
@@ -365,7 +366,7 @@ function RecipeCard({ recipe }) {
     <article className="group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-[#FCFAF6] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]">
       <div className="relative aspect-[4/3] overflow-hidden">
         <Image
-          src={`http://localhost:5000/images/${encodeURIComponent(recipe.coverImage)}`}
+          src={imageUrl(recipe.coverImage)}
           alt={recipe.title}
           fill
           unoptimized
@@ -461,7 +462,7 @@ export default function Hero() {
   useEffect(() => {
     let alive = true;
     axios
-      .get("http://localhost:5000/api/v1/recipe")
+      .get(`${API}recipe`)
       .then((res) => alive && setRecipes(res.data))
       .catch((err) => console.log(err))
       .finally(() => alive && setLoad(false));
