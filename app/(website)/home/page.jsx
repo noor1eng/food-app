@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ChefHat,
@@ -56,42 +56,29 @@ const countIngredients = (s) =>
     .split(/[\n,،]+/)
     .filter((x) => x.trim()).length;
 
-const CATEGORIES = [
-  { value: "all", labelKey: "recipes.filters.allTypes", icon: ChefHat },
-  {
-    value: "appetizers",
-    labelKey: "recipes.filters.appetizers",
-    icon: Sandwich,
-  },
-  { value: "mainCourses", labelKey: "recipes.filters.mainCourses", icon: Soup },
-  {
-    value: "saladsSides",
-    labelKey: "recipes.filters.saladsSides",
-    icon: Salad,
-  },
-  { value: "vegetarian", labelKey: "recipes.filters.vegetarian", icon: Leaf },
-  {
-    value: "international",
-    labelKey: "recipes.filters.international",
-    icon: Globe2,
-  },
-  {
-    value: "desserts",
-    labelKey: "recipes.filters.desserts",
-    icon: IceCreamCone,
-  },
-  {
-    value: "healthyEats",
-    labelKey: "recipes.filters.healthyEats",
-    icon: HeartPulse,
-  },
-  { value: "quickEasy", labelKey: "recipes.filters.quickEasy", icon: Zap },
-];
+/* أيقونة لكل فئة جاية من الـ API (بالاسم)، وأي فئة جديدة تاخد أيقونة افتراضية */
+const CATEGORY_ICONS = {
+  Appetizers: Sandwich,
+  "Main Courses": Soup,
+  "Salads & Sides": Salad,
+  Vegetarian: Leaf,
+  International: Globe2,
+  Desserts: IceCreamCone,
+  "Healthy Eats": HeartPulse,
+  "Quick & Easy": Zap,
+};
+const categoryIcon = (name) => CATEGORY_ICONS[name] || ChefHat;
+
+/* اسم الفئة ممكن يرجع string أو object معبّى (populate) */
+const categoryNameOf = (recipe) =>
+  typeof recipe?.category === "string"
+    ? recipe.category
+    : recipe?.category?.name || "";
 
 /* صور الـ Mosaic (من نفس صور Unsplash اللي كنت مستخدمها) */
 const LESSONS = [
   {
-    id: "photo-1621996346565-e3dbc353d2e5",
+    id: "photo-1473093295043-cdd812d0e601",
     titleKey: "landing.lessonSauces",
     cls: "col-span-2 row-span-2",
   },
@@ -106,7 +93,7 @@ const LESSONS = [
     cls: "row-span-2",
   },
   {
-    id: "photo-1583224964978-2257b960c3d6",
+    id: "photo-1563379926898-05f4575a45d8",
     titleKey: "landing.lessonFerment",
     cls: "",
   },
@@ -251,28 +238,28 @@ function LearnMosaic() {
           const title = t(l.titleKey);
           return (
             <Reveal key={l.id} delay={i * 70} className={`${l.cls} min-h-0`}>
-            <figure className="group relative h-full w-full overflow-hidden rounded-[24px] bg-stone-200">
-              <Image
-                src={U(l.id)}
-                alt={title}
-                fill
-                unoptimized
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent" />
-              <figcaption className="absolute inset-x-4 bottom-4">
-                <span className="mb-1.5 inline-block rounded-full bg-[#ffa71c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-stone-900">
-                  {tx("landing.lesson", "Lesson")}{" "}
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p
-                  className="text-[15px] leading-tight text-white sm:text-[17px]"
-                  style={{ fontFamily: "'Fraunces', serif" }}
-                >
-                  {title}
-                </p>
-              </figcaption>
-            </figure>
+              <figure className="group relative h-full w-full overflow-hidden rounded-[24px] bg-stone-200">
+                <Image
+                  src={U(l.id)}
+                  alt={title}
+                  fill
+                  unoptimized
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent" />
+                <figcaption className="absolute inset-x-4 bottom-4">
+                  <span className="mb-1.5 inline-block rounded-full bg-[#ffa71c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-stone-900">
+                    {tx("landing.lesson", "Lesson")}{" "}
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <p
+                    className="text-[15px] leading-tight text-white sm:text-[17px]"
+                    style={{ fontFamily: "'Fraunces', serif" }}
+                  >
+                    {title}
+                  </p>
+                </figcaption>
+              </figure>
             </Reveal>
           );
         })}
@@ -363,7 +350,7 @@ function RecipeCard({ recipe }) {
   const categoryName = recipe.category?.name;
   const photos = recipe.images?.length || 0;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-[#FCFAF6] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-gray-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]">
       <div className="relative aspect-[4/3] overflow-hidden">
         <Image
           src={imageUrl(recipe.coverImage)}
@@ -456,6 +443,7 @@ export default function Hero() {
   const { language } = useI18n();
   const [active, setActive] = useState("all");
   const [recipes, setRecipes] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [load, setLoad] = useState(true);
   const { token } = useAuth();
 
@@ -463,7 +451,9 @@ export default function Hero() {
     let alive = true;
     axios
       .get(`${API}recipe`)
-      .then((res) => alive && setRecipes(res.data))
+      .then(
+        (res) => alive && setRecipes(Array.isArray(res.data) ? res.data : []),
+      )
       .catch((err) => console.log(err))
       .finally(() => alive && setLoad(false));
     return () => {
@@ -471,53 +461,88 @@ export default function Hero() {
     };
   }, []);
 
+  // الفئات النظامية من الـ API مش قائمة ثابتة
+  useEffect(() => {
+    let alive = true;
+    axios
+      .get(`${API}category`)
+      .then((res) => {
+        if (alive) setCategories(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (alive) setCategories([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const filteredRecipes =
+    active === "all"
+      ? recipes
+      : recipes.filter((recipe) => categoryNameOf(recipe) === active);
+
   return (
     <>
       <Navbar />
       <div
-        className="w-full bg-[#F6F2EA]"
+        className="w-full bg-white"
         dir={language === "ar" ? "rtl" : "ltr"}
         style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
       >
         <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
           {/* Hero banner */}
-          <section className="relative flex min-h-[220px] items-center overflow-hidden rounded-[32px] bg-gradient-to-br from-[#eef1ea] to-[#e4e8de] sm:min-h-[300px]">
+          <section className="relative isolate flex min-h-[340px] items-end overflow-hidden rounded-[32px] sm:min-h-[420px] lg:min-h-[500px]">
+            <Image
+              src={"/photo-1467003909585-2f8a72700288[1]jpg.jpg"}
+              alt={t("landing.heroImageAlt")}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover object-center"
+            />
+
+            {/* تعتيم متدرج فوق الصورة عشان الكلام يبان (بيقلب مع العربي) */}
             <div
-              className="pointer-events-none absolute inset-0 opacity-[0.35]"
+              className="absolute inset-0"
               style={{
-                backgroundImage:
-                  "radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0)",
-                backgroundSize: "20px 20px",
+                background:
+                  language === "ar"
+                    ? "linear-gradient(225deg, rgba(28,20,14,0.78) 0%, rgba(28,20,14,0.5) 40%, rgba(28,20,14,0.14) 100%)"
+                    : "linear-gradient(135deg, rgba(28,20,14,0.78) 0%, rgba(28,20,14,0.5) 40%, rgba(28,20,14,0.14) 100%)",
               }}
             />
-            <div className="relative z-10 max-w-[55%] px-7 py-10 sm:max-w-[45%] sm:px-12">
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/65 via-stone-950/5 to-transparent" />
+
+            <div className="relative z-10 flex w-full flex-col items-start px-7 py-10 sm:px-12 sm:py-14 lg:px-16">
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F6EBDD] backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ffa71c]" />
+                Flavoriz
+              </span>
+
               <h1
-                className="text-[26px] leading-[1.1] text-stone-900 sm:text-[42px]"
+                className="max-w-[720px] text-[36px] leading-[1.05] tracking-[-0.02em] text-[#FBF7F1] sm:text-[54px] lg:text-[68px]"
                 style={{ fontFamily: "'Fraunces', serif", fontWeight: 500 }}
               >
                 {t("home.title")}
               </h1>
-              <Link href={token ? "/dashboard/addrecipe" : "/register"}>
-                <button className="mt-5 flex items-center justify-center gap-1.5 rounded-full bg-stone-800 py-2.5 ps-3.5 pe-4 text-[10.5px] font-semibold text-white transition-colors hover:bg-black lg:text-[12.5px]">
-                  <Plus size={15} className="text-[#ffa71c]" />
-                  {t("home.addRecipe")}
-                </button>
-              </Link>
-            </div>
-            <div className="absolute bottom-0 end-0 top-0 w-[55%] sm:block">
-              <Image
-                src={"/photo-1467003909585-2f8a72700288[1]jpg.jpg"}
-                alt={t("landing.heroImageAlt")}
-                className="h-full w-full object-cover"
-                width={480}
-                height={0}
-                style={{
-                  maskImage:
-                    `linear-gradient(to ${language === "ar" ? "left" : "right"}, transparent, black 15%)`,
-                  WebkitMaskImage:
-                    `linear-gradient(to ${language === "ar" ? "left" : "right"}, transparent, black 15%)`,
-                }}
-              />
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href={token ? "/dashboard/addrecipe" : "/register"}>
+                  <button className="group inline-flex items-center gap-2.5 rounded-full bg-[#ffa71c] px-6 py-3.5 text-[13px] font-semibold text-stone-950 shadow-[0_12px_28px_-10px_rgba(255,167,28,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ffb340]">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-950/10 transition-transform duration-300 group-hover:rotate-90">
+                      <Plus size={14} />
+                    </span>
+                    {t("home.addRecipe")}
+                  </button>
+                </Link>
+                <Link href="/recipes">
+                  <button className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/5 px-6 py-3.5 text-[13px] font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-white/15">
+                    {t("home.viewAllRecipes")}
+                    <ArrowUpRight size={15} />
+                  </button>
+                </Link>
+              </div>
             </div>
           </section>
 
@@ -536,43 +561,59 @@ export default function Hero() {
             </h2>
           </Reveal>
 
-          {/* Category pills */}
+          {/* Category pills (الفئات النظامية من الـ API) */}
           <div className="mb-12 flex flex-wrap justify-center gap-2.5 px-1">
-            {CATEGORIES.map((c) => {
-              const Icon = c.icon;
+            <button
+              onClick={() => setActive("all")}
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2.5 text-[13px] font-medium transition-colors ${
+                active === "all"
+                  ? "border-stone-900 bg-stone-900 text-white"
+                  : "border-stone-200 bg-white text-stone-500 hover:border-[#ffa71c]/50 hover:text-stone-800"
+              }`}
+            >
+              <ChefHat
+                size={14}
+                className={
+                  active === "all" ? "text-[#ffa71c]" : "text-stone-400"
+                }
+              />
+              {t("recipes.filters.allTypes")}
+            </button>
+
+            {categories.map((cat) => {
+              const Icon = categoryIcon(cat.name);
+              const isActive = active === cat.name;
               return (
                 <button
-                  key={c.value}
-                  onClick={() => setActive(c.value)}
+                  key={cat._id || cat.name}
+                  onClick={() => setActive(cat.name)}
                   className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2.5 text-[13px] font-medium transition-colors ${
-                    active === c.value
+                    isActive
                       ? "border-stone-900 bg-stone-900 text-white"
                       : "border-stone-200 bg-white text-stone-500 hover:border-[#ffa71c]/50 hover:text-stone-800"
                   }`}
                 >
                   <Icon
                     size={14}
-                    className={
-                      active === c.value ? "text-[#ffa71c]" : "text-stone-400"
-                    }
+                    className={isActive ? "text-[#ffa71c]" : "text-stone-400"}
                   />
-                  {t(c.labelKey)}
+                  {cat.name}
                 </button>
               );
             })}
           </div>
 
           {/* Recipe grid (أول 6 وصفات فقط بالصفحة الرئيسية) */}
-          {recipes.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {recipes.slice(0, 6).map((recipe) => (
-                <RecipeCard key={recipe._id} recipe={recipe} />
-              ))}
-            </div>
-          ) : load ? (
+          {load ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <SkeletonCard key={i} />
+              ))}
+            </div>
+          ) : filteredRecipes.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredRecipes.slice(0, 6).map((recipe) => (
+                <RecipeCard key={recipe._id} recipe={recipe} />
               ))}
             </div>
           ) : (

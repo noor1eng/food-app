@@ -73,7 +73,7 @@ export default function FavoriteClient() {
       <article
         key={favorites._id}
         style={{ animationDelay: `${index * 70}ms` }}
-        className={`fav-in group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-[#FCFAF6] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]`}
+        className={`fav-in group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]`}
       >
         <div className="relative aspect-[4/3] overflow-hidden">
           <Image
@@ -86,7 +86,7 @@ export default function FavoriteClient() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/55 via-transparent to-stone-950/10" />
 
           {favorites.category?.name && (
-            <span className="absolute start-4 top-4 rounded-full bg-[#FCFAF6]/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-800 backdrop-blur">
+            <span className="absolute start-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-800 backdrop-blur">
               {favorites.category.name}
             </span>
           )}
@@ -152,7 +152,7 @@ export default function FavoriteClient() {
 
   function EmptyState() {
     return (
-      <div className="flex flex-col items-center justify-center rounded-[32px] border border-dashed border-stone-300 bg-[#FCFAF6] px-6 py-20 text-center sm:py-28">
+      <div className="flex flex-col items-center justify-center rounded-[32px] border border-dashed border-stone-300 bg-white px-6 py-20 text-center sm:py-28">
         <span className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-[#ffa71c]/15 ring-8 ring-[#ffa71c]/5">
           <HeartOff size={30} className="text-[#a95f00]" />
         </span>
@@ -178,7 +178,7 @@ export default function FavoriteClient() {
 
   return (
     <div
-      className="min-h-screen w-full bg-[#F6F2EA] text-stone-900"
+      className="min-h-screen w-full bg-white text-stone-900"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
       <style>{`@keyframes favIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}.fav-in{animation:favIn .55s cubic-bezier(.2,.7,.2,1) both}`}</style>

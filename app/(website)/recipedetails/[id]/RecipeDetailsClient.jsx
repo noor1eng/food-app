@@ -167,9 +167,7 @@ export default function RecipeDetailsPage() {
 
   async function handleEditFavorate(recipeId) {
     try {
-      await axios.put(
-        `${API}recipe/${recipeId}/favorate`,
-      );
+      await axios.put(`${API}recipe/${recipeId}/favorate`);
       const next = !saved;
       setSaved(next);
       toast.add({
@@ -196,7 +194,7 @@ export default function RecipeDetailsPage() {
 
   return (
     <div
-      className="w-full bg-[#F6F2EA] text-stone-900"
+      className="w-full bg-white text-stone-900"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
       <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.fu{animation:fadeUp .6s cubic-bezier(.2,.7,.2,1) both}`}</style>

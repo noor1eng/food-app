@@ -160,7 +160,7 @@ export default function RecipesClient() {
     return (
       <article
         key={recipe._id}
-        className="group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-[#FCFAF6] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]"
+        className="group relative flex flex-col overflow-hidden rounded-[28px] border border-stone-200/80 bg-gray-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,40,10,0.35)]"
       >
         {/* ───── Cover ───── */}
         <div className="relative aspect-[4/3] overflow-hidden">
@@ -278,7 +278,7 @@ export default function RecipesClient() {
   });
 
   return (
-    <div className="w-full bg-[#f7f7f7] text-stone-900">
+    <div className="w-full bg-white text-stone-900">
       <main
         className="mx-auto max-w-7xl px-5 py-10 sm:px-8"
         style={{ direction: language == "ar" ? "rtl" : "ltr" }}
