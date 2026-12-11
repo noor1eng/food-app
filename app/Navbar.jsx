@@ -11,6 +11,7 @@ const LINKS = [
   { labelKey: "nav.home", href: "/" },
   { labelKey: "nav.recipes", href: "/recipes" },
   { labelKey: "nav.favorites", href: "/favorites" },
+  { labelKey: "nav.blog", href: "/blog" },
 ];
 
 export default function Navbar() {
