@@ -16,15 +16,19 @@ export default function CategoriesPage() {
   useEffect(() => {
     async function fetchCategory() {
       try {
-        const response = await axios.get(`${API}category`);
+        const response = await axios.get(`${API}category/mine`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         setCategories(response.data);
-        console.log(response.data);
       } catch (error) {
         console.error("Error fetching categories:", error);
+        setCategories([]);
       }
     }
     fetchCategory();
-  }, [rand]);
+  }, [rand, token]);
 
   const deleteCategory = async (id) => {
     try {

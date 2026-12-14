@@ -24,12 +24,13 @@ export default function RegisterPage() {
   } = useForm({
     resolver: zodResolver(SignUpSchema),
   });
-  const { token, setToken } = useAuth();
+  const { setToken, setUser } = useAuth();
 
   const onSubmit = async (data) => {
     try {
       const res = await axios.post(`${API}user/register`, data);
       setToken(res.data.token);
+      setUser(res.data.user || null);
       localStorage.setItem("token", res.data.token);
       toast.add({
         title: t("toast.registerSuccessTitle"),

@@ -132,7 +132,6 @@ export default function MyRecipesPage() {
   const [category, setCategory] = useState([]);
   const router = useRouter();
   const { token } = useAuth();
-  console.log(token);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -145,16 +144,20 @@ export default function MyRecipesPage() {
     }
     const fetchRecipes = async () => {
       try {
-        const res = await axios.get(`${API}recipe`);
-        console.log(res.data);
+        const res = await axios.get(`${API}recipe/mine`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         setRecipes(res.data);
       } catch (err) {
         console.log(err);
+        setRecipes([]);
       }
     };
     fetchCategories();
     fetchRecipes();
-  }, [render]);
+  }, [render, token]);
 
   async function deleterecipe(id) {
     try {

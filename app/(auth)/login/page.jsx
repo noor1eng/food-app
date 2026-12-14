@@ -16,8 +16,7 @@ const inputClass =
 
 export default function LoginPage() {
   const router = useRouter();
-  const { token, setToken } = useAuth();
-  console.log(token);
+  const { setToken, setUser } = useAuth();
 
   const { language } = useI18n();
 
@@ -33,6 +32,7 @@ export default function LoginPage() {
     try {
       const res = await axios.post(`${API}user/login`, data);
       setToken(res.data.token);
+      setUser(res.data.user || null);
       localStorage.setItem("token", res.data.token);
       toast.add({
         title: t("toast.loginSuccessTitle"),

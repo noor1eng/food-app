@@ -51,7 +51,7 @@ export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [collapsed, setCollapsed] = useState(false);
-  const { token, setToken } = useAuth();
+  const { token, setToken, user } = useAuth();
   const router = useRouter();
 
   return (
@@ -208,11 +208,16 @@ export default function Sidebar() {
               }`}
             >
               <div className={`flex-1 min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
-                <p className="text-[13px] font-semibold text-stone-800 truncate">
-                  Noor
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-stone-800 truncate">
+                  <span className="truncate">{user?.name || "My account"}</span>
+                  {user?.role === "admin" && (
+                    <span className="shrink-0 rounded-full bg-[#ffa71c]/20 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-[#a95f00]">
+                      Admin
+                    </span>
+                  )}
                 </p>
                 <p className="text-[11px] text-stone-400 truncate">
-                  noor@flavoriz.com
+                  {user?.email || ""}
                 </p>
               </div>
               <button
